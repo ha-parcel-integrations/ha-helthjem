@@ -50,6 +50,7 @@ A custom Home Assistant integration that tracks your [Helthjem](https://helthjem
 - A Helthjem parcel and its reference number (from the shipping
   confirmation email) — no account needed
 
+<!-- ha-marketplace:exclude-start -->
 ## Installation
 
 ### Marketplace (recommended)
@@ -66,6 +67,7 @@ Or click the button below to open it directly in the Marketplace:
 ### Manual
 
 Copy `custom_components/helthjem` into your `config/custom_components/` folder and restart Home Assistant.
+<!-- ha-marketplace:exclude-end -->
 
 ## Configuration
 
