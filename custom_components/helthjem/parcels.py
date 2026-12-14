@@ -92,7 +92,7 @@ def _warn_unmapped_status(code: str) -> None:
     )
 
 
-# Pre-release data collection. This integration was reconstructed from
+# Unconfirmed-data collection. This integration was reconstructed from
 # Helthjem's live GraphQL schema without ever seeing a real parcel payload, so
 # a few things are still unconfirmed and can only be filled in from real data:
 #
@@ -413,7 +413,7 @@ def normalize_parcel(raw: dict, *, include_history: bool = False) -> dict:
     planned_from, planned_to = planned_for_status(
         status, *planned_window(to_iso_timestamp(eta_date), None, zone=_ZONE)
     )
-    # Pre-release: the date *format* is unconfirmed. If a value is present but we
+    # The date *format* is unconfirmed. If a value is present but we
     # cannot parse it, it would silently become ``None`` — warn so a real parcel
     # tells us the real format (see _warn_observed_value).
     if eta_date and planned_from is None and planned_to is None:

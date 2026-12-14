@@ -248,7 +248,7 @@ def test_confirmed_delivery_point_types_are_silent(caplog):
 
 
 def test_normalize_warns_once_on_unconfirmed_delivery_point_type(caplog):
-    """Pre-release: an observed DeliveryPointType is logged once for us to map."""
+    """An observed DeliveryPointType is logged once for us to map."""
     raw = active_sample()
     raw["deliveryPoint"] = {"type": "SOME_UNSEEN_POINT_TYPE"}
     normalize_parcel(raw)
@@ -258,7 +258,7 @@ def test_normalize_warns_once_on_unconfirmed_delivery_point_type(caplog):
 
 
 def test_normalize_warns_once_on_unparseable_delivery_date(caplog):
-    """Pre-release: an ETA date we cannot parse would silently become None, so
+    """An ETA date we cannot parse would silently become None, so
     an unrecognised format self-reports for us to confirm."""
     raw = active_sample()
     raw["estimatedDelivery"] = {"date": "29.04.2026"}
