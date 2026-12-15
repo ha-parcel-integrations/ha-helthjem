@@ -88,8 +88,8 @@ TRACKING_REFERER = "https://helthjem.no/sporing/"
 # and — when the parcel routes to one — the service (pickup) point.
 #
 # Fields Helthjem's schema does **not** expose here (weight, dimensions, sender
-# name, receiver name) are left ``None`` on the canonical parcel, mirroring how
-# DHL-NL handles the same gaps. A heavier ``getParcelDetails`` field does carry
+# name, receiver name) are left ``None`` on the canonical parcel.
+# A heavier ``getParcelDetails`` field does carry
 # weight/dimensions but returns non-null for unknown references, so it is a poor
 # not-found signal and is deliberately not used.
 TRACKING_QUERY = """
