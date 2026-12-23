@@ -192,10 +192,21 @@ class HelthjemCoordinator(DataUpdateCoordinator[list[dict]]):
 
     @callback
     def async_reapply_contents(self) -> None:
-        """Re-apply the stored contents to the current parcels, without a fetch."""
-        for parcel in [*(self.data or []), *self.delivered]:
-            parcel["contents"] = None
-            self._apply_contents(parcel)
+        """Re-apply the stored contents to the current parcels, without a fetch.
+
+        Publishes new dicts: Home Assistant's current states hold the old ones,
+        so changing those in place would look like no change at all.
+        """
+
+        def reapplied(parcels: list[dict]) -> list[dict]:
+            fresh = []
+            for parcel in parcels:
+                copy = self._apply_contents({**parcel, "contents": None})
+                fresh.append(copy)
+            return fresh
+
+        self.data = reapplied(self.data or [])
+        self.delivered = reapplied(self.delivered)
         self.async_update_listeners()
 
     @property
