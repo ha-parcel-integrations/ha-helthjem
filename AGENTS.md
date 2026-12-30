@@ -62,26 +62,27 @@ webshops pick at checkout; overlaps with Bring/Posten and PostNord.
   `DELIVERING` and `DELIVERED` on three doorstep parcels followed end to end,
   with offset-aware `createdAt` timestamps (`+02:00`) so there is no naive-time
   assumption here. `DELIVERING` is the real out-for-delivery value;
-  `OUT_FOR_DELIVERY` stays mapped but unseen. `DeliveryPointType` `DOORMAT` and
-  `MAILBOX` are confirmed and listed in `CONFIRMED_DELIVERY_POINT_TYPES`, so
-  only an unseen value still reports; neither is a pickup signal, so the status
-  remains the only route to `at_pickup_point`.
+  `OUT_FOR_DELIVERY` stays mapped but unseen. `DeliveryPointType` `DOORMAT`,
+  `MAILBOX` and `PICKUP_POINT` (a shop, #9) are confirmed and listed in
+  `CONFIRMED_DELIVERY_POINT_TYPES`, so only an unseen value still reports. The
+  type is not used as a pickup signal.
+- **Collected parcels end in `PICKED_UP`, not `DELIVERED` (#9):** a real parcel
+  went `READY_FOR_PICKUP` → `PICKED_UP` on collection, so `PICKED_UP`
+  maps to `delivered`.
 - **Pickup points:** Helthjem delivers to service points, so both
   `awaiting_pickup` and `en_route_to_pickup_point` exist. `pickup` is
   `is_pickup(bool(servicePoint), status, event statuses)`, so it stays true after
   collection; `pickup_point` is the service point's name and only set when
-  `pickup`. No real service-point parcel has been seen yet (`READY_FOR_PICKUP`
-  and `servicePoint` are unconfirmed), so both sensors read 0 until one shows up.
+  `pickup`. The contents of `servicePoint` are still unconfirmed.
 - **`delivered` is `status is DELIVERED`.** `RETURNED` maps to `returning` and
   stays active: the payload has no back-at-sender signal.
 - **Still unconfirmed:** the rest of the `EventStatusType` vocabulary
   (`AT_TERMINAL`, `BOOKED`, `COLLECTED`, `DEVIATION`, `PRE_TRANSIT`,
-  `READY_FOR_PICKUP`, `RETURNED`), and the `estimatedDelivery.date` **format** —
-  it was null on all three parcels, and a value we can't parse would silently
+  `RETURNED`), and the `estimatedDelivery.date` **format** —
+  it was null on all three doorstep parcels, and a value we can't parse would silently
   become `None`, so `normalize_parcel` logs a one-shot WARNING when a present
-  date fails to parse. `servicePoint` was null throughout too; both fields stay
-  declared in `CAPABILITIES` because the mapping is implemented and every
-  captured parcel was a doorstep delivery.
+  date fails to parse. `servicePoint` was null on those too; both fields stay
+  declared in `CAPABILITIES` because the mapping is implemented.
 
 ## Dynamic, status-driven polling
 

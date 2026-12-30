@@ -70,6 +70,7 @@ _STATUS_MAP: dict[str, ParcelStatus] = {
     "DELIVERING": ParcelStatus.OUT_FOR_DELIVERY,
     "READY_FOR_PICKUP": ParcelStatus.AT_PICKUP_POINT,
     "DELIVERED": ParcelStatus.DELIVERED,
+    "PICKED_UP": ParcelStatus.DELIVERED,
     "RETURNED": ParcelStatus.RETURNING,
     "DEVIATION": ParcelStatus.PROBLEM,
 }
@@ -434,8 +435,7 @@ def normalize_parcel(raw: dict, *, include_history: bool = False) -> dict:
         ),
     )
 
-    # DOORMAT and MAILBOX are confirmed on real parcels; anything else is a
-    # value we have not seen, so only those two stay quiet.
+    # Values confirmed on real parcels stay quiet; anything else is reported.
     delivery_point = raw.get("deliveryPoint") or {}
     if delivery_point.get("type") not in CONFIRMED_DELIVERY_POINT_TYPES:
         _warn_observed_value("deliveryPoint.type", delivery_point.get("type"))

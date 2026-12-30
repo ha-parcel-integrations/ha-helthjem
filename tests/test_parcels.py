@@ -46,6 +46,7 @@ from .payloads import active_sample, delivered_sample, event, pickup_sample
         ("DELIVERING", ParcelStatus.OUT_FOR_DELIVERY),
         ("READY_FOR_PICKUP", ParcelStatus.AT_PICKUP_POINT),
         ("DELIVERED", ParcelStatus.DELIVERED),
+        ("PICKED_UP", ParcelStatus.DELIVERED),
         ("RETURNED", ParcelStatus.RETURNING),
         ("DEVIATION", ParcelStatus.PROBLEM),
     ],
@@ -238,9 +239,26 @@ def test_normalize_pickup_parcel():
     assert parcel["pickup_point"] == "Helthjem Hentepunkt Grünerløkka"
 
 
+def test_normalize_collected_parcel_is_delivered(caplog):
+    """Collecting a parcel ends in PICKED_UP, never in DELIVERED."""
+    raw = pickup_sample()
+    raw["status"] = "PICKED_UP"
+    raw["events"] = [
+        event("READY_FOR_PICKUP", "2026-04-29T09:00:00Z", "Ready for collection"),
+        event("PICKED_UP", "2026-04-30T15:00:00Z", "Collected"),
+    ]
+    parcel = normalize_parcel(raw)
+    assert parcel["status"] == ParcelStatus.DELIVERED
+    assert parcel["delivered"] is True
+    assert parcel["delivered_at"] == "2026-04-30T15:00:00Z"
+    assert parcel["planned_from"] is None
+    assert parcel["pickup"] is True
+    assert "PICKED_UP" not in caplog.text
+
+
 def test_confirmed_delivery_point_types_are_silent(caplog):
-    """DOORMAT and MAILBOX were seen on real parcels, so they stop asking."""
-    for point_type in ("DOORMAT", "MAILBOX"):
+    """Types seen on real parcels stop asking to be reported."""
+    for point_type in ("DOORMAT", "MAILBOX", "PICKUP_POINT"):
         raw = active_sample()
         raw["deliveryPoint"] = {"type": point_type}
         normalize_parcel(raw)
